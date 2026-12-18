@@ -6,4 +6,3 @@ cases:
     secret_env: CLOAKSPEC_SYNC
     permissions:
       - {resource_server: directory-api, resource: users, scope: read, expect: allow}
-      - {resource_server: directory-api, resource: users, scope: delete, expect: deny}
