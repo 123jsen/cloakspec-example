@@ -1,0 +1,87 @@
+name: Check Keycloak permissions
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        type: choice
+        description: Choose a permission check
+        required: true
+        default: current
+        options: [current, unexpected-grant, missing-test, repaired]
+
+permissions:
+  contents: read
+
+jobs:
+  permissions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read the approved expectations
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          path: approved
+          persist-credentials: false
+      - name: Read the proposed files
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: proposal
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /suite.yaml
+            /candidate.json
+      - name: Select the exercise
+        shell: bash
+        env:
+          SCENARIO: ${{ inputs.scenario || 'current' }}
+        run: |
+          set -euo pipefail
+          mkdir inputs
+          suite=proposal/suite.yaml
+          candidate=proposal/candidate.json
+          case "$SCENARIO" in
+            current) ;;
+            unexpected-grant) candidate=approved/scenarios/unexpected.json ;;
+            missing-test) suite=approved/scenarios/missing.yaml ;;
+            repaired) candidate=approved/baseline.json ;;
+            *) exit 2 ;;
+          esac
+          for file in "$suite" "$candidate"; do
+            test -f "$file" && test ! -L "$file" || exit 2
+            test "$(stat -c %s "$file")" -le 1048576 || exit 2
+          done
+          cp "$suite" inputs/suite.yaml
+          cp "$candidate" inputs/candidate.json
+      - name: Check the proposed suite against the approved rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          name=cloakspec-0.9.0-rc.4-x86_64-unknown-linux-gnu-bookworm
+          curl -q -fsSL --proto '=https' --proto-redir '=https' --max-time 60 --retry 2 \
+            "https://github.com/123jsen/cloakspec/releases/download/v0.9.0-rc.4/$name.tar.gz" \
+            -o "$RUNNER_TEMP/package.tar.gz"
+          tar -xOzf "$RUNNER_TEMP/package.tar.gz" "$name/bin/cloakspec" > "$RUNNER_TEMP/cloakspec"
+          chmod 700 "$RUNNER_TEMP/cloakspec"
+          if "$RUNNER_TEMP/cloakspec" coverage inputs/suite.yaml --rules approved/rules.yaml > "$RUNNER_TEMP/coverage" 2>&1; then
+            echo '### All required permission checks are present' >> "$GITHUB_STEP_SUMMARY"
+          else
+            status=$?
+            if [[ "$status" == 1 ]]; then
+              echo '### Missing or incorrect permission test' >> "$GITHUB_STEP_SUMMARY"
+              echo 'Compare suite.yaml with the required read and delete decisions in rules.yaml.' >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo '### Incomplete coverage check' >> "$GITHUB_STEP_SUMMARY"
+            fi
+            exit "$status"
+          fi
+      - name: Review the proposal against the approved suite
+        uses: 123jsen/cloakspec@66e01983529e2237fb8647e1ab938ef8dc6d4f8d # action-v1
+        with:
+          suite: approved/suite.yaml
+          baseline: approved/baseline.json
+          candidate: inputs/candidate.json
