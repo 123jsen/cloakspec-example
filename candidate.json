@@ -12,7 +12,7 @@
         "resource_server": "directory-api",
         "resource": "users",
         "scope": "delete",
-        "decision": "allow"
+        "decision": "deny"
       }
     ]
   }
