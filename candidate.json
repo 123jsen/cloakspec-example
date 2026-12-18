@@ -5,14 +5,14 @@
       {
         "resource_server": "directory-api",
         "resource": "users",
-        "scope": "read",
-        "decision": "allow"
+        "scope": "delete",
+        "decision": "deny"
       },
       {
         "resource_server": "directory-api",
         "resource": "users",
-        "scope": "delete",
-        "decision": "deny"
+        "scope": "read",
+        "decision": "allow"
       }
     ]
   }
