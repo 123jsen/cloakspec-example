@@ -45,6 +45,20 @@ The proposed scope permission uses the readers policy for deletion. Expect exit 
 
 ## Adapt the workflow
 
-The [workflow](.github/workflows/permissions.yml) checks the proposed suite against the base branch's rules. It then checks proposed decisions against the base suite and baseline. A proposal cannot replace those inputs in the same run. Require independent review of the workflow, rules, suite and baseline before merging changes to them. The workflow itself is editable in a pull request. Treat this as a learning example and keep permissions read-only.
+The [workflow](.github/workflows/permissions.yml) checks out the base and proposed files separately. One [CloakSpec Action](https://github.com/123jsen/cloakspec-action) step downloads the CLI, checks both suites against the approved rules and reviews proposed decisions against the approved suite and baseline.
+
+For your own pull requests, keep the two checkout steps. Use these inputs in place of the exercise selector.
+
+```yaml
+- uses: 123jsen/cloakspec-action@d4910ca8fb042e45263e0b8777b243f1992cbbb4 # v1.0.0
+  with:
+    suite: approved/suite.yaml
+    rules: approved/rules.yaml
+    proposed-suite: proposal/suite.yaml
+    baseline: approved/baseline.json
+    candidate: proposal/candidate.json
+```
+
+Require independent review of the workflow, rules, suite and baseline. The workflow itself is editable in a pull request. Keep permissions read-only and run no code from the proposal.
 
 Replace the example with one service, one allowed operation and one required denial. Keep the observations synthetic. The [CI guide](https://123jsen.github.io/cloakspec/keycloak-ci.html) covers trusted data collection, approvals and exit codes.
