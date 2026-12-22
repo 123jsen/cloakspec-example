@@ -1,4 +1,5 @@
 name: Check Keycloak permissions
+run-name: Check Keycloak permissions · ${{ inputs.scenario || github.event.pull_request.title }}
 
 on:
   pull_request:
