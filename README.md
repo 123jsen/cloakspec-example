@@ -24,7 +24,7 @@ The two failures are intentional. The workflow reads synthetic observations from
 
 ## Run locally
 
-[Install CloakSpec](https://github.com/123jsen/cloakspec#install) and run these commands from this directory. The first command passes on the original files. The other two return exit 1.
+[Install CloakSpec v1.0.1](https://github.com/123jsen/cloakspec#install) to match the Action. Run each command from the root of this repository. This template starts with matching decisions, so the first command passes. The next two exit with code 1. One grants delete access and the other removes the test for it.
 
 ```sh
 cloakspec test .
@@ -47,10 +47,10 @@ The proposed scope permission uses the readers policy for deletion. Expect exit 
 
 The [workflow](.github/workflows/permissions.yml) checks out the base and proposed files separately. One [CloakSpec Action](https://github.com/123jsen/cloakspec-action) step downloads the CLI, checks both suites against the approved rules and reviews proposed decisions against the approved suite and baseline.
 
-For your own pull requests, keep the two checkout steps. Use these inputs in place of the exercise selector.
+Commit the approved suite, rules and baseline to your default branch before enabling the check. The workflow reads these files from the base branch of each pull request. Keep the two checkout steps. Use these inputs in place of the exercise selector.
 
 ```yaml
-- uses: 123jsen/cloakspec-action@d4910ca8fb042e45263e0b8777b243f1992cbbb4 # v1.0.0
+- uses: 123jsen/cloakspec-action@d84a212d558f5ed255d4c5a6e552f6a0b4616b90 # v1.0.1
   with:
     suite: approved/suite.yaml
     rules: approved/rules.yaml

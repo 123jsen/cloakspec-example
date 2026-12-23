@@ -37,7 +37,7 @@ jobs:
             /suite.yaml
             /candidate.json
       - name: Check required tests and review proposed access
-        uses: 123jsen/cloakspec-action@d4910ca8fb042e45263e0b8777b243f1992cbbb4 # v1.0.0
+        uses: 123jsen/cloakspec-action@d84a212d558f5ed255d4c5a6e552f6a0b4616b90 # v1.0.1
         with:
           suite: approved/suite.yaml
           rules: approved/rules.yaml
